@@ -436,7 +436,7 @@ footer{background:var(--dark);color:#fff;padding-block:48px 36px}
         <div class="f full"><p class="err" id="err" hidden></p><button class="btn btn-gold" type="submit">Préparer ma demande</button></div>
         <div class="recap" id="recap" hidden>
           <b>Votre demande est prête</b>
-          <p style="font-size:13.5px;color:var(--muted)">Cliquez sur « Ouvrir ma messagerie » ou copiez ce récapitulatif et envoyez-le à <b style="color:var(--ink);user-select:all">teamlcsport@gmail.com</b>, en joignant votre logo.</p>
+          <p style="font-size:13.5px;color:var(--muted)">Cliquez sur « Ouvrir ma messagerie » ou copiez ce récapitulatif et envoyez-le à <b style="color:var(--ink);user-select:all">contact@teamlcsport.fr</b>, en joignant votre logo.</p>
           <pre id="recap-text"></pre>
           <div class="row"><button type="button" class="btn btn-gold btn-sm" id="copy-recap">Copier le récapitulatif</button><a class="btn btn-ghost btn-sm" id="mailto" href="#">Ouvrir ma messagerie</a><span class="ok" id="copied" hidden>Récapitulatif copié.</span></div>
         </div>
@@ -451,7 +451,7 @@ footer{background:var(--dark);color:#fff;padding-block:48px 36px}
       <div><h2>Un projet ? Parlons-en.</h2><p>Envoyez-nous votre logo, les articles qui vous intéressent et les quantités : nous vous répondons avec un devis précis.</p></div>
       <div class="coord">
         <div><span class="k">Téléphone</span><span class="v" id="c-tel">06 64 13 39 97</span><button class="copy" type="button" data-copy="c-tel">Copier</button></div>
-        <div><span class="k">E-mail</span><span class="v" id="c-mail">teamlcsport@gmail.com</span><button class="copy" type="button" data-copy="c-mail">Copier</button></div>
+        <div><span class="k">E-mail</span><span class="v" id="c-mail">contact@teamlcsport.fr</span><button class="copy" type="button" data-copy="c-mail">Copier</button></div>
         <div><span class="k">Livraison</span><span class="v">Envoi partout en France</span></div>
       </div>
     </div>
@@ -555,7 +555,7 @@ document.getElementById('form').addEventListener('submit', e => {
     '(Logo joint à ce message)'
   ].join('\n');
   document.getElementById('recap-text').textContent = txt;
-  document.getElementById('mailto').href = 'mailto:teamlcsport@gmail.com?subject=' + encodeURIComponent('Demande de devis — ' + (v('q-struct') || v('q-nom'))) + '&body=' + encodeURIComponent(txt);
+  document.getElementById('mailto').href = 'mailto:contact@teamlcsport.fr?subject=' + encodeURIComponent('Demande de devis — ' + (v('q-struct') || v('q-nom'))) + '&body=' + encodeURIComponent(txt);
   document.getElementById('copied').hidden = true;
   const rc = document.getElementById('recap'); rc.hidden = false; rc.scrollIntoView({block:'nearest'});
 });
