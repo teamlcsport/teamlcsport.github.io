@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>Accès club partenaire – Team LC Sport</title><link rel="icon" type="image/png" href="/img/favicon.png">
+<title>Accès partenaire – Team LC Sport</title><link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Poppins:wght@400;500;600&display=swap"><link rel="stylesheet" href="/partenaire/commun.css"></head>
 <body><header><div class="wrap"><a href="/"><img src="/img/logo_team.png" alt="Team LC Sport, accueil"></a><button class="link" id="out" hidden>Se déconnecter</button></div></header>
@@ -14,9 +14,9 @@ const detail = l => [l.couleur, l.taille && 'taille ' + l.taille].filter(Boolean
 
 function vueLogin(err) {
   $('out').hidden = true;
-  $('app').innerHTML = `<div><h1>Accès club partenaire</h1><p class="muted">Commandez les articles de votre partenariat et suivez leur préparation.</p></div>
+  $('app').innerHTML = `<div><h1>Accès partenaire</h1><p class="muted">Commandez les articles de votre partenariat et suivez leur préparation.</p></div>
     ${SUPABASE_URL ? `<form class="card" id="lg" style="max-width:440px">
-      <div class="f"><label for="i">Identifiant du club</label><input id="i" autocomplete="username" autocapitalize="none" required></div>
+      <div class="f"><label for="i">Identifiant</label><input id="i" autocomplete="username" autocapitalize="none" required></div>
       <div class="f"><label for="m">Mot de passe</label><input id="m" type="password" autocomplete="current-password" required></div>
       <label class="chk"><input type="checkbox" id="g"> Rester connecté sur cet appareil</label>
       ${err ? `<p class="msg err" role="alert">${esc(err)}</p>` : ''}<button class="btn gold">Se connecter</button></form>`
@@ -35,13 +35,13 @@ async function charge(msg) {
 }
 function vue(msg) {
   const nb = P.reduce((s, l) => s + l.quantite, 0), t = total(P, prixU);
-  $('app').innerHTML = `<div><p class="small muted">Accès club partenaire</p><h1>${esc(D.club.nom)}</h1></div>
+  $('app').innerHTML = `<div><p class="small muted">Accès partenaire</p><h1>${esc(D.club.nom)}</h1></div>
     ${msg ? `<p class="msg ok" role="status">${esc(msg)}</p>` : ''}
     <h2>Vos articles</h2>
     ${D.articles.length ? `<div class="prods">${D.articles.map(a => `<article class="card prod">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : '<div class="noimg">Photo à venir</div>'}
       <div><h3>${esc(a.nom)}</h3>${a.description ? `<p class="small muted">${esc(a.description)}</p>` : ''}${a.marquage ? `<p class="small">Marquage : ${esc(a.marquage)}</p>` : ''}
       ${a.prix != null ? `<p class="price">${eur(a.prix)}</p>` : ''}<button class="btn" data-a="${a.id}">Choisir</button></div></article>`).join('')}</div>`
-      : '<p class="msg">Aucun article n\'est encore proposé pour votre club. Contactez-nous pour les ajouter.</p>'}
+      : '<p class="msg">Aucun article n\'est encore proposé dans votre espace. Contactez-nous pour les ajouter.</p>'}
     <section class="card" id="panier"><h2>Votre commande${nb ? ` (${pl(nb, 'article')})` : ''}</h2>
       ${P.length ? P.map((l, i) => { const a = D.articles.find(x => x.id === l.article_id); return `<div class="li"><div><b>${l.quantite} × ${esc(a.nom)}</b><br><span class="small">${detail(l)}</span></div>
         <div class="row">${prixU(l) == null ? '' : eur(prixU(l) * l.quantite)}<button class="link" data-x="${i}" aria-label="Retirer ${esc(a.nom)}">Retirer</button></div></div>`; }).join('') +
@@ -74,7 +74,7 @@ function choisir(id) {
     ${a.prix_nom != null || a.prix_num != null ? `<div class="g2">${a.prix_nom != null ? `<div class="f"><label for="pn">Prénom ou nom à marquer${sup(a.prix_nom)}</label><input id="pn" maxlength="40" placeholder="Laisser vide si aucun"></div>` : ''}
       ${a.prix_num != null ? `<div class="f"><label for="pu">Initiales ou numéro${sup(a.prix_num)}</label><input id="pu" maxlength="10" placeholder="Laisser vide si aucun"></div>` : ''}</div>` : ''}
     <div class="g2"><div class="f"><label for="q">Quantité</label><input id="q" type="number" inputmode="numeric" min="1" max="1000" value="1" required></div>
-      <div class="f"><label for="po">Pour qui ? (facultatif)</label><input id="po" maxlength="60" placeholder="Nom du licencié"></div></div>
+      <div class="f"><label for="po">Pour qui ? (facultatif)</label><input id="po" maxlength="60" placeholder="Nom de la personne"></div></div>
     <button class="btn gold">Ajouter à la commande</button><p class="small muted">Vous pouvez en ajouter plusieurs à la suite, puis fermer cette fenêtre.</p></form>`;
   $('fin').onclick = () => d.close(); d.onclose = () => vue();
   $('fc').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), v = i => $(i) ? $(i).value.trim() : '';

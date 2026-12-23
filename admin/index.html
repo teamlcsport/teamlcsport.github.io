@@ -6,7 +6,7 @@
 <body><header><div class="wrap"><a href="/"><img src="/img/logo_team.png" alt="Team LC Sport, accueil"></a><button class="link" id="out" hidden>Se déconnecter</button></div></header>
 <main class="wrap" id="app"><p class="muted">Chargement…</p></main><dialog id="dlg"></dialog><script src="/partenaire/commun.js"></script><script>
 const J = jeton('tlc_admin'); let D = null, T = 'commandes', F = 'encours', C = '';
-const TABS = { commandes: 'Commandes', acommander: 'À commander', preparation: 'Préparation', clubs: 'Clubs partenaires', articles: 'Articles', reglages: 'Réglages' };
+const TABS = { commandes: 'Commandes', acommander: 'À commander', preparation: 'Préparation', clubs: 'Partenaires', articles: 'Articles', reglages: 'Réglages' };
 const club = id => D.clubs.find(c => c.id === id) || { nom: '?' }, art = id => D.articles.find(a => a.id === id) || { couleurs: [], tailles: [] };
 const toutes = () => D.commandes.flatMap(c => c.lignes.map(l => ({ ...l, cmd: c.id, club_id: c.club_id })));
 const somme = ls => ls.reduce((s, l) => s + l.quantite, 0), groupe = (ls, f) => ls.reduce((m, l) => { const k = f(l); (m.get(k) || m.set(k, []).get(k)).push(l); return m; }, new Map());
@@ -44,7 +44,7 @@ const VUES = {
     const ok = l => F === 'tout' || (F === 'encours' ? !['livree', 'annulee'].includes(l.statut) : l.statut === F);
     const cs = D.commandes.filter(c => (!C || c.club_id === +C) && c.lignes.some(ok));
     return `<div class="g2 noprint"><div class="f"><label for="fst">Afficher</label><select id="fst">${[['encours', 'En cours'], ...Object.entries(STATUTS), ['tout', 'Toutes']].map(([k, t]) => `<option value="${k}"${k === F ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
-      <div class="f"><label for="fcl">Club</label><select id="fcl"><option value="">Tous les clubs</option>${D.clubs.map(c => `<option value="${c.id}"${+C === c.id ? ' selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div></div>
+      <div class="f"><label for="fcl">Partenaire</label><select id="fcl"><option value="">Tous les partenaires</option>${D.clubs.map(c => `<option value="${c.id}"${+C === c.id ? ' selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div></div>
       ${cs.map(c => { const act = c.lignes.filter(l => l.statut !== 'annulee'), t = act.some(l => l.prix == null) ? null : act.reduce((s, l) => s + l.prix * l.quantite, 0);
         return `<section class="card"><div class="row sp"><div><h2>${esc(club(c.club_id).nom)}</h2><p class="small muted">Commande n° ${c.id} du ${jour(c.cree_le)} · ${pl(somme(act), 'article')}${t != null && act.length ? ' · ' + eur(t) : ''}</p></div>
         <div class="row">${Object.entries(SUITE).map(([s, [v, x]]) => { const g = act.filter(l => l.statut === s); return g.length ? bt(ids(g), v, s === 'recue' ? 'Valider la commande' : `Tout marquer ${x.toLowerCase()} (${somme(g)})`, s === 'recue' ? 'gold' : '') : ''; }).join('')}</div></div>
@@ -55,20 +55,20 @@ const VUES = {
   acommander() {
     const g = groupe(toutes().filter(l => l.statut === 'validee'), l => art(l.article_id).fournisseur_id || 0);
     const att = somme(toutes().filter(l => l.statut === 'recue'));
-    return `<p class="muted">Articles validés, tous clubs confondus, regroupés par fournisseur et par référence.${att ? ` <b>${pl(att, 'article')} encore à valider</b> dans Commandes ${att > 1 ? 'ne sont pas comptés' : 'n\'est pas compté'} ici.` : ''}</p>
+    return `<p class="muted">Articles validés, tous partenaires confondus, regroupés par fournisseur et par référence.${att ? ` <b>${pl(att, 'article')} encore à valider</b> dans Commandes ${att > 1 ? 'ne sont pas comptés' : 'n\'est pas compté'} ici.` : ''}</p>
       ${[...g].map(([fid, ls]) => { const f = D.fournisseurs.find(x => x.id === fid); return `<section class="card"><div class="row sp"><div><h2>${f ? esc(f.nom) : 'Fournisseur à renseigner'}</h2><p class="small muted">${pl(somme(ls), 'pièce')}</p></div>
         <div class="row">${f && f.site ? `<a class="btn sm light" href="${esc(f.site)}" target="_blank" rel="noopener">Ouvrir le site</a>` : ''}<button class="btn sm light" data-copie="${fid}">Copier la liste</button>${bt(ids(ls), 'commandee', 'Marquer commandé', 'gold')}</div></div>
         <div class="tb"><table><thead><tr><th>Référence</th><th>Couleur</th><th>Tailles</th><th>Total</th></tr></thead><tbody>${lots(ls).map(r => `<tr><td><b>${esc(r.ref || 'Réf. à renseigner')}</b><br><span class="small muted">${esc(r.nom)}</span></td><td>${esc(r.couleur)}</td><td>${r.tailles.map(([t, q]) => `<span class="tz">${esc(t)} × <b>${q}</b></span>`).join('')}</td><td><b>${r.total}</b></td></tr>`).join('')}</tbody></table></div></section>`; }).join('') || '<p class="card">Rien à commander pour le moment.</p>'}`;
   },
   preparation() {
     const g = groupe(toutes().filter(l => ['commandee', 'preparee'].includes(l.statut)), l => l.club_id);
-    return `<div class="row sp noprint"><p class="muted">Articles commandés, club par club, avec les personnalisations.</p><button class="btn sm light" data-print="1">Imprimer</button></div>
+    return `<div class="row sp noprint"><p class="muted">Articles commandés, partenaire par partenaire, avec les personnalisations.</p><button class="btn sm light" data-print="1">Imprimer</button></div>
       ${[...g].map(([cid, ls]) => { const a = ls.filter(l => l.statut === 'commandee'), p = ls.filter(l => l.statut === 'preparee');
         return `<section class="card"><div class="row sp"><h2>${esc(club(cid).nom)}</h2><div class="row">${a.length ? bt(ids(a), 'preparee', `Tout est préparé (${somme(a)})`) : ''}${p.length ? bt(ids(p), 'livree', `Livrer les articles préparés (${somme(p)})`, 'gold') : ''}</div></div>
         <div class="tb"><table><thead><tr><th>Qté</th><th>Article</th><th>Personnalisation</th><th>Pour</th><th>Statut</th></tr></thead><tbody>${ls.sort((x, y) => x.nom.localeCompare(y.nom) || String(x.couleur).localeCompare(y.couleur) || x.id - y.id).map(l => `<tr><td><b>${l.quantite}</b></td><td>${esc(l.nom)}<br>${esc([l.couleur, l.taille].filter(Boolean).join(' · '))}${l.marquage ? `<br><span class="small muted">${esc(l.marquage)}</span>` : ''}</td><td>${perso(l) || '<span class="muted">Aucune</span>'}</td><td>${esc(l.pour)}<br><span class="small muted">Cde ${l.cmd}</span></td><td>${badge(l.statut)}<br>${bt([l.id], ...SUITE[l.statut])}</td></tr>`).join('')}</tbody></table></div></section>`; }).join('') || '<p class="card">Rien à préparer pour le moment.</p>'}`;
   },
   clubs() {
-    return `<div><button class="btn gold" data-club="">Ajouter un club partenaire</button></div>${D.clubs.map(c => `<section class="card"><div class="row sp"><div><h2>${esc(c.nom)}</h2><p class="small muted">Identifiant : <b>${esc(c.identifiant)}</b> · ${!c.actif ? 'Accès fermé' : !c.acces ? 'Pas encore de mot de passe' : c.derniere_connexion ? 'Dernière connexion le ' + jour(c.derniere_connexion) : 'Jamais connecté'}</p></div>
+    return `<div><button class="btn gold" data-club="">Ajouter un partenaire</button></div>${D.clubs.map(c => `<section class="card"><div class="row sp"><div><h2>${esc(c.nom)}</h2><p class="small muted">Identifiant : <b>${esc(c.identifiant)}</b> · ${!c.actif ? 'Accès fermé' : !c.acces ? 'Pas encore de mot de passe' : c.derniere_connexion ? 'Dernière connexion le ' + jour(c.derniere_connexion) : 'Jamais connecté'}</p></div>
       <div class="row"><button class="btn sm light" data-club="${c.id}">Modifier</button><button class="btn sm light" data-mdp="${c.id}">${c.acces ? 'Nouveau mot de passe' : 'Créer le mot de passe'}</button></div></div>
       ${c.articles.map(x => { const a = art(x.article_id); return `<div class="li"><div><b>${esc(a.nom)}</b>${a.actif ? '' : ' <span class="small muted">(article retiré)</span>'}<br><span class="small">${[x.prix == null ? 'Prix non affiché' : eur(x.prix), x.marquage && esc(x.marquage), x.prix_nom != null && 'nom' + (+x.prix_nom ? ' + ' + eur(x.prix_nom) : ' inclus'), x.prix_num != null && 'n° / initiales' + (+x.prix_num ? ' + ' + eur(x.prix_num) : ' inclus'), x.couleurs && x.couleurs.map(esc).join(', ')].filter(Boolean).join(' · ')}</span></div><button class="link" data-ca="${c.id},${a.id}">Modifier</button></div>`; }).join('') || '<p class="muted">Aucun article dans ce partenariat.</p>'}
       <div class="row"><select data-aj="${c.id}" aria-label="Ajouter un article au partenariat"><option value="">+ Ajouter un article au partenariat…</option>${D.articles.filter(a => a.actif && !c.articles.some(x => x.article_id === a.id)).map(a => `<option value="${a.id}">${esc(a.nom)}</option>`).join('')}</select></div></section>`).join('')}`;
@@ -103,11 +103,11 @@ function brancherPhoto() { $('ph').onchange = async e => { const f = e.target.fi
 
 function editArticle(id) {
   const a = id ? art(id) : { actif: true, tailles: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], couleurs: [] };
-  fenetre(id ? 'Modifier l\'article' : 'Nouvel article', `${ch('an', 'Nom affiché aux clubs', a.nom, 'required')}${ch('ad', 'Description (facultatif)', a.description)}${champPhoto(a.image, 'Photo')}
+  fenetre(id ? 'Modifier l\'article' : 'Nouvel article', `${ch('an', 'Nom affiché aux partenaires', a.nom, 'required')}${ch('ad', 'Description (facultatif)', a.description)}${champPhoto(a.image, 'Photo')}
     <div class="g2"><div class="f"><label for="af">Fournisseur</label><select id="af"><option value="">À renseigner</option>${D.fournisseurs.map(f => `<option value="${f.id}"${f.id === a.fournisseur_id ? ' selected' : ''}>${esc(f.nom)}</option>`).join('')}</select></div>${ch('ar', 'Référence fournisseur', a.reference)}</div>
     ${ch('at', 'Tailles, séparées par des virgules', a.tailles.join(', '))}
     <div class="f"><label for="ac">Couleurs, une par ligne (avec le code fournisseur : Marine = 55)</label><textarea id="ac" rows="5">${esc(a.couleurs.map(c => c.nom + (c.code ? ' = ' + c.code : '')).join('\n'))}</textarea></div>
-    <label class="chk"><input type="checkbox" id="aa"${a.actif ? ' checked' : ''}> Article proposé aux clubs</label><button class="btn gold">Enregistrer</button>`,
+    <label class="chk"><input type="checkbox" id="aa"${a.actif ? ' checked' : ''}> Article disponible</label><button class="btn gold">Enregistrer</button>`,
     () => fait('tlc_admin_article', { p: { id: id || null, nom: $('an').value, description: $('ad').value, image: IMG, fournisseur_id: $('af').value, reference: $('ar').value, actif: $('aa').checked,
       tailles: [...new Set($('at').value.split(',').map(x => x.trim()).filter(Boolean))],
       couleurs: [...new Map($('ac').value.split('\n').map(x => x.split('=').map(y => y.trim())).filter(x => x[0]).map(([nom, code]) => [nom, { nom, code: code || '' }])).values()] } }, 'Article enregistré.'));
@@ -115,17 +115,17 @@ function editArticle(id) {
 }
 function editClub(id) {
   const c = id ? club(id) : { actif: true };
-  fenetre(id ? 'Modifier le club' : 'Nouveau club partenaire', `${ch('cn', 'Nom du club', c.nom, 'required')}${ch('ci', 'Identifiant de connexion (ex. : volley-leluc)', c.identifiant, 'required autocapitalize="none"')}
+  fenetre(id ? 'Modifier le partenaire' : 'Nouveau partenaire', `${ch('cn', 'Nom du partenaire', c.nom, 'required')}${ch('ci', 'Identifiant de connexion (ex. : volley-leluc, sans accent ni espace)', c.identifiant, 'required autocapitalize="none"')}
     ${ch('cc', 'Contact', c.contact)}<div class="g2">${ch('ce', 'E-mail', c.email, 'type="email"')}${ch('ct', 'Téléphone', c.tel, 'type="tel"')}</div>
     <label class="chk"><input type="checkbox" id="ca"${c.actif ? ' checked' : ''}> Accès ouvert</label><button class="btn gold">Enregistrer</button>`,
-    () => fait('tlc_admin_club', { p: { id: id || null, nom: $('cn').value, identifiant: $('ci').value, contact: $('cc').value, email: $('ce').value, tel: $('ct').value, actif: $('ca').checked } }, 'Club enregistré.'));
+    () => fait('tlc_admin_club', { p: { id: id || null, nom: $('cn').value, identifiant: $('ci').value, contact: $('cc').value, email: $('ce').value, tel: $('ct').value, actif: $('ca').checked } }, 'Partenaire enregistré.'));
 }
 function editClubArticle(cid, aid) {
   const c = club(cid), a = art(aid), x = c.articles.find(y => y.article_id === aid), v = x || { prix_nom: 4, prix_num: 1.5 };
   fenetre(`${esc(a.nom)} pour ${esc(c.nom)}`, `${ch('xp', 'Prix partenaire en € (vide = non affiché)', v.prix, 'inputmode="decimal"')}${ch('xm', 'Marquage inclus (ex. : logo cœur + sponsor dos)', v.marquage)}
     <div class="g2">${ch('xn', 'Prénom / nom : supplément en €', v.prix_nom, 'inputmode="decimal"')}${ch('xu', 'Initiales / numéro : supplément en €', v.prix_num, 'inputmode="decimal"')}</div><p class="small muted">0 = inclus dans le prix. Vide = personnalisation non proposée.</p>
-    ${a.couleurs.length ? `<fieldset><legend>Couleurs proposées au club</legend><div class="row">${a.couleurs.map(k => `<label class="chk"><input type="checkbox" name="xc" value="${esc(k.nom)}"${!v.couleurs || v.couleurs.includes(k.nom) ? ' checked' : ''}> ${esc(k.nom)}</label>`).join('')}</div></fieldset>` : '<p class="msg small">Aucune couleur n\'est renseignée sur cet article (rubrique Articles).</p>'}
-    ${champPhoto(v.image, 'Photo avec le logo du club (facultatif)')}<div class="row sp"><button class="btn gold">Enregistrer</button>${x ? '<button type="button" class="link" id="xs">Retirer du partenariat</button>' : ''}</div>`,
+    ${a.couleurs.length ? `<fieldset><legend>Couleurs proposées à ce partenaire</legend><div class="row">${a.couleurs.map(k => `<label class="chk"><input type="checkbox" name="xc" value="${esc(k.nom)}"${!v.couleurs || v.couleurs.includes(k.nom) ? ' checked' : ''}> ${esc(k.nom)}</label>`).join('')}</div></fieldset>` : '<p class="msg small">Aucune couleur n\'est renseignée sur cet article (rubrique Articles).</p>'}
+    ${champPhoto(v.image, 'Photo avec le logo du partenaire (facultatif)')}<div class="row sp"><button class="btn gold">Enregistrer</button>${x ? '<button type="button" class="link" id="xs">Retirer du partenariat</button>' : ''}</div>`,
     () => { const t = [...document.querySelectorAll('[name=xc]')], k = t.filter(i => i.checked).map(i => i.value); if (t.length && !k.length) return toast('Coche au moins une couleur.', 1);
       fait('tlc_admin_club_article', { p: { club_id: cid, article_id: aid, prix: $('xp').value, marquage: $('xm').value, prix_nom: $('xn').value, prix_num: $('xu').value, image: IMG, couleurs: k.length === t.length ? null : k } }, 'Partenariat mis à jour.'); });
   brancherPhoto(); if ($('xs')) $('xs').onclick = () => fait('tlc_admin_club_article', { p: { club_id: cid, article_id: aid, supprimer: true } }, 'Article retiré.');
@@ -139,7 +139,7 @@ async function copier(t) { try { await navigator.clipboard.writeText(t); toast('
 async function mdpClub(id) {
   const c = club(id); if (c.acces && !confirm(`Créer un nouveau mot de passe pour ${c.nom} ? L'ancien ne marchera plus.`)) return;
   const m = await fait('tlc_admin_club_mdp', { p_id: id }); if (!m) return;
-  const t = `Bonjour,\n\nVotre accès club partenaire Team LC Sport est ouvert :\nhttps://teamlcsport.fr/partenaire/\n\nIdentifiant : ${c.identifiant}\nMot de passe : ${m}\n\nVous y trouverez les articles de votre partenariat, vous pourrez passer vos commandes et suivre leur avancement. Vous pouvez changer le mot de passe en bas de la page.\n\nCordialement,\n\nClément Robeau\nTeam LC Sport\n06 64 13 39 97`;
+  const t = `Bonjour,\n\nVotre accès partenaire Team LC Sport est ouvert :\nhttps://teamlcsport.fr/partenaire/\n\nIdentifiant : ${c.identifiant}\nMot de passe : ${m}\n\nVous y trouverez les articles de votre partenariat, vous pourrez passer vos commandes et suivre leur avancement. Vous pouvez changer le mot de passe en bas de la page.\n\nCordialement,\n\nClément Robeau\nTeam LC Sport\n06 64 13 39 97`;
   fenetre('Accès de ' + esc(c.nom), `<p>Le mot de passe ne sera plus affiché après la fermeture.</p><textarea id="tx" rows="13" readonly>${esc(t)}</textarea><button class="btn gold">Copier le message</button>`, () => copier(t));
 }
 $('app').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset;

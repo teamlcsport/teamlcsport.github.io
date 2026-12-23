@@ -1,6 +1,6 @@
 # teamlcsport.fr – notes
 
-- `index.html` : site vitrine. `partenaire/` : accès club partenaire. `admin/` : espace admin des commandes. `partenaire/commun.js` + `commun.css` : partie commune.
+- `index.html` : site vitrine. `partenaire/` : accès partenaire (clubs, studios, entreprises : ne pas écrire « club » dans les pages). `admin/` : espace admin des commandes. `partenaire/commun.js` + `commun.css` : partie commune.
 - **Données** : projet Supabase propre à Team LC Sport (séparé de celui du Comité). Adresse et clé publique dans `partenaire/commun.js` ; tant qu'elles sont vides, les deux pages affichent « en préparation ».
 - `sql/supabase-partenaires.sql` : tout le script (tables et fonctions `tlc_`), relançable. Clément le lance lui-même dans Supabase › SQL Editor. Tables fermées, accès seulement par les fonctions avec jeton de session.
 - **Statuts, par ligne de commande** : reçue → validée → commandée → préparée → livrée (ou annulée). Le club peut annuler tant que rien n'est validé.
